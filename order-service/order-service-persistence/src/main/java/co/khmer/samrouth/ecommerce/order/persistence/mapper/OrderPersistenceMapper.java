@@ -33,7 +33,6 @@ public interface OrderPersistenceMapper {
         return failureMessages == null ? "" : String.join(",", failureMessages);
     }
 
-
     // Issue Map List<OrderItem> to List<OrderItemEntity>
     @Mapping(source = "id.value", target = "id")
     @Mapping(source = "product.id.value", target = "productId")
@@ -48,8 +47,6 @@ public interface OrderPersistenceMapper {
     @Mapping(target = "trackingId.value", source = "trackingId")
     @Mapping(target = "failureMessages", source = "failureMessages", qualifiedByName = "mapFailureMessagesToList")
     Order orderEntityToOrder(OrderEntity orderEntity);
-
-    List<Order> orderEntityListToOrderList(List<OrderEntity> orderEntities);
 
     // Issue Map List<OrderItemEntity> to List<OrderItem>
     @Mapping(target = "id.value", source = "id")

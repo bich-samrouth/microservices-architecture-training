@@ -1,15 +1,16 @@
 package co.khmer.samrouth.ecommerce.payment.entity;
 
-import co.khmer.samrouth.ecommerce.order.entity.AggregateRoot;
+import co.khmer.samrouth.ecommerce.order.entity.BaseEntity;
 import co.khmer.samrouth.ecommerce.order.valueobject.*;
 
-public class CreditHistory extends AggregateRoot<CreditHistoryId> {
+public class CreditHistory extends BaseEntity<CreditHistoryId> {
+
     private final CustomerId customerId;
     private final Money amount;
     private final TransactionType transactionType;
 
     private CreditHistory(Builder builder) {
-        super.setId(builder.id);
+        setId(builder.creditHistoryId);
         customerId = builder.customerId;
         amount = builder.amount;
         transactionType = builder.transactionType;
@@ -18,6 +19,7 @@ public class CreditHistory extends AggregateRoot<CreditHistoryId> {
     public static Builder builder() {
         return new Builder();
     }
+
 
     public CustomerId getCustomerId() {
         return customerId;
@@ -32,7 +34,7 @@ public class CreditHistory extends AggregateRoot<CreditHistoryId> {
     }
 
     public static final class Builder {
-        private CreditHistoryId id;
+        private CreditHistoryId creditHistoryId;
         private CustomerId customerId;
         private Money amount;
         private TransactionType transactionType;
@@ -40,8 +42,8 @@ public class CreditHistory extends AggregateRoot<CreditHistoryId> {
         private Builder() {
         }
 
-        public Builder id(CreditHistoryId val) {
-            id = val;
+        public Builder creditHistoryId(CreditHistoryId val) {
+            creditHistoryId = val;
             return this;
         }
 
@@ -65,3 +67,4 @@ public class CreditHistory extends AggregateRoot<CreditHistoryId> {
         }
     }
 }
+

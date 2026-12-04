@@ -1,7 +1,7 @@
 package co.khmer.samrouth.payment;
 
 import co.khmer.samrouth.ecommerce.payment.service.PaymentDomainService;
-import co.khmer.samrouth.ecommerce.payment.service.PaymentDomainServiceImp;
+import co.khmer.samrouth.ecommerce.payment.service.PaymentDomainServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,6 +10,6 @@ public class BeanConfiguration {
 
     @Bean
     public PaymentDomainService paymentDomainService() {
-        return new PaymentDomainServiceImp();
+        return new PaymentDomainServiceImpl();
     }
 }

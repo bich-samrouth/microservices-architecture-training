@@ -8,15 +8,14 @@ import co.khmer.samrouth.ecommerce.payment.event.PaymentEvent;
 import java.util.List;
 
 public interface PaymentDomainService {
+
     PaymentEvent validateAndInitiatePayment(Payment payment,
                                             CreditEntry creditEntry,
                                             List<CreditHistory> creditHistories,
                                             List<String> failureMessages);
-    // Cancel payment
-    PaymentEvent cancelPayment(Payment payment,
-                               CreditEntry creditEntry,
-                               List<CreditHistory> creditHistories,
-                               List<String> failureMessages);
 
-    PaymentEvent failPayment(Payment payment, List<String> failureMessages);
+    PaymentEvent validateAndCancelPayment(Payment payment,
+                                          CreditEntry creditEntry,
+                                          List<CreditHistory> creditHistories,
+                                          List<String> failureMessages);
 }

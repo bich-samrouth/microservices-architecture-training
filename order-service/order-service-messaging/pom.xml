@@ -13,6 +13,10 @@
     <dependencies>
         <dependency>
             <groupId>co.khmer.samrouth</groupId>
+            <artifactId>common-rocketmq</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>co.khmer.samrouth</groupId>
             <artifactId>order-application-service</artifactId>
         </dependency>
     </dependencies>

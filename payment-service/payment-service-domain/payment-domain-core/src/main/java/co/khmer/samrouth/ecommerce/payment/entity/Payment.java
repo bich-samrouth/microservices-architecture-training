@@ -6,88 +6,46 @@ import co.khmer.samrouth.ecommerce.payment.exception.PaymentDomainException;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public class Payment extends AggregateRoot<PaymentId> {
+
     private final OrderId orderId;
     private final CustomerId customerId;
     private final Money price;
 
-    private ZonedDateTime createdAt;
     private PaymentStatus paymentStatus;
-    private ZonedDateTime updatedAt;
+    private ZonedDateTime createdAt;
+
+    public void initializePayment() {
+        setId(new PaymentId(UUID.randomUUID()));
+        createdAt = ZonedDateTime.now(ZoneId.of("UTC"));
+    }
+
+    public void validatePayment(List<String> failureMessages) {
+        if (price == null || !price.isGreaterThanZero()) {
+            failureMessages.add("Total price must be greater than zero!");
+        }
+    }
+
+    public void updateStatus(PaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
 
     private Payment(Builder builder) {
-        super.setId(builder.id);
+        setId(builder.paymentId);
         orderId = builder.orderId;
         customerId = builder.customerId;
         price = builder.price;
         paymentStatus = builder.paymentStatus;
         createdAt = builder.createdAt;
-        updatedAt = builder.updatedAt;
     }
 
     public static Builder builder() {
         return new Builder();
     }
 
-    public void validatePayment(){
-        validateIsNew();
-        validateTotalPrice();
-    }
-
-    public void  initializePayment(){
-        setId(new PaymentId(UUID.randomUUID()));
-        paymentStatus = PaymentStatus.PENDING;
-        createdAt = ZonedDateTime.now(ZoneId.of("UTC"));
-    }
-
-    public void updateStatus(PaymentStatus newStatus) {
-        validateIsInitialized();
-        if (!paymentStatus.canTransitionTo(newStatus)) {
-            throw new PaymentDomainException(
-                    "Payment cannot change from " + paymentStatus + " to " + newStatus);
-        }
-
-        paymentStatus = newStatus;
-        updatedAt = ZonedDateTime.now(ZoneId.of("UTC"));
-    }
-
-    // Completed
-    public void complete() {
-        updateStatus(PaymentStatus.COMPLETED);
-    }
-
-    // Cancel
-    public void cancel() {
-        updateStatus(PaymentStatus.CANCELLED);
-    }
-
-    // Fail
-    public void fail() {
-        updateStatus(PaymentStatus.FAILED);
-    }
-
-    // Payment has no id and no status yet
-    private void validateIsNew(){
-        if(paymentStatus != null || super.getId() != null){
-            throw new PaymentDomainException("Payment is not in correct status for initialization");
-        }
-    }
-
-    // Payment must already have an id and status
-    private void validateIsInitialized() {
-        if (paymentStatus == null || getId() == null) {
-            throw new PaymentDomainException("Payment is not initialized");
-        }
-    }
-
-    // Validate Price For Payment
-    private void validateTotalPrice(){
-        if(price == null || !price.isGreaterThanZero()){
-            throw new PaymentDomainException("Total price must be greater than zero");
-        }
-    }
 
     public OrderId getOrderId() {
         return orderId;
@@ -109,24 +67,19 @@ public class Payment extends AggregateRoot<PaymentId> {
         return createdAt;
     }
 
-    public ZonedDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
     public static final class Builder {
-        private PaymentId id;
+        private PaymentId paymentId;
         private OrderId orderId;
         private CustomerId customerId;
         private Money price;
         private PaymentStatus paymentStatus;
         private ZonedDateTime createdAt;
-        private ZonedDateTime updatedAt;
 
         private Builder() {
         }
 
-        public Builder id(PaymentId val) {
-            id = val;
+        public Builder paymentId(PaymentId val) {
+            paymentId = val;
             return this;
         }
 
@@ -152,11 +105,6 @@ public class Payment extends AggregateRoot<PaymentId> {
 
         public Builder createdAt(ZonedDateTime val) {
             createdAt = val;
-            return this;
-        }
-
-        public Builder updatedAt(ZonedDateTime val) {
-            updatedAt = val;
             return this;
         }
 

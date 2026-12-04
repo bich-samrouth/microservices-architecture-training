@@ -1,13 +1,16 @@
 package co.khmer.samrouth.ecommerce.payment.event;
 
+
 import co.khmer.samrouth.ecommerce.payment.entity.Payment;
 
 import java.time.ZonedDateTime;
-import java.util.List;
+import java.util.Collections;
 
-public class  PaymentCompletedEvent extends PaymentEvent {
+public class PaymentCompletedEvent extends PaymentEvent {
 
-    public PaymentCompletedEvent(Payment payment, ZonedDateTime createdAt, List<String> failureMessages) {
-        super(payment, createdAt, failureMessages);
+    public PaymentCompletedEvent(Payment payment,
+                                 ZonedDateTime createdAt) {
+        super(payment, createdAt, Collections.emptyList());
     }
+
 }

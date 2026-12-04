@@ -1,6 +1,6 @@
 #Change order service running port
 server:
-  port: 8583
+  port: 8550
   forward-headers-strategy: framework
 
 spring:
@@ -21,13 +21,17 @@ spring:
       server-addr: 127.0.0.1:8848
       username: nacos
       password: nacos
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8888/realms/ecommerce
 
-  # config with postgresql
   datasource:
     driver-class-name: org.postgresql.Driver
     username: ecommerce_usr
     password: qwerqwer
-    url: jdbc:postgresql://localhost:8432/db_user
+    url: jdbc:postgresql://localhost:8432/db_order
   jpa:
     hibernate:
       ddl-auto: update
@@ -36,9 +40,7 @@ spring:
       hibernate:
         format_sql: true
 
-  # config security with keycloak
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://localhost:8888/realms/ecommerce
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: ${spring.application.name}-group

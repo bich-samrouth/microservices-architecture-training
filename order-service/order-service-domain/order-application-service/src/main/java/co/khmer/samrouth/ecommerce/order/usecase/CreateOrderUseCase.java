@@ -5,6 +5,7 @@ import co.khmer.samrouth.ecommerce.order.entity.Order;
 import co.khmer.samrouth.ecommerce.order.entity.Product;
 import co.khmer.samrouth.ecommerce.order.event.OrderCreatedEvent;
 import co.khmer.samrouth.ecommerce.order.excetion.OrderDomainException;
+import co.khmer.samrouth.ecommerce.order.port.output.publisher.OrderCreatedMessagePublisher;
 import co.khmer.samrouth.ecommerce.order.service.OrderDomainService;
 import co.khmer.samrouth.ecommerce.order.valueobject.BusinessId;
 import co.khmer.samrouth.ecommerce.order.valueobject.Money;
@@ -12,9 +13,9 @@ import co.khmer.samrouth.ecommerce.order.valueobject.ProductId;
 import co.khmer.samrouth.ecommerce.order.dto.CreateOrderCommand;
 import co.khmer.samrouth.ecommerce.order.dto.CreateOrderResult;
 import co.khmer.samrouth.ecommerce.order.mapper.OrderDomainMapper;
-import co.khmer.samrouth.ecommerce.order.port.output.BusinessRepository;
-import co.khmer.samrouth.ecommerce.order.port.output.CustomerRepository;
-import co.khmer.samrouth.ecommerce.order.port.output.OrderRepository;
+import co.khmer.samrouth.ecommerce.order.port.output.repository.BusinessRepository;
+import co.khmer.samrouth.ecommerce.order.port.output.repository.CustomerRepository;
+import co.khmer.samrouth.ecommerce.order.port.output.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,8 @@ public class CreateOrderUseCase {
     private final CustomerRepository customerRepository;
     private final BusinessRepository businessRepository;
     private final OrderDomainMapper orderDomainMapper;
+
+    private final OrderCreatedMessagePublisher orderCreatedMessagePublisher;
 
     public CreateOrderResult execute(CreateOrderCommand createOrderCommand){
         log.info("Executing create order user case :{}",createOrderCommand);
@@ -61,7 +64,6 @@ public class CreateOrderUseCase {
 
         // Invoke order domain logic
         Order order = orderDomainMapper.createOrderCommandToOrder(createOrderCommand);
-//        log.info("Order price: {}", order.getPrice().getAmount());
         OrderCreatedEvent orderCreatedEvent = orderDomainService.validateAndInitiateOrder(order, business);
         log.info("Order created event: {}", orderCreatedEvent.getOrder().getId());
 
@@ -70,6 +72,9 @@ public class CreateOrderUseCase {
         if (savedOrder == null) {
             throw  new OrderDomainException("Could not save order into database");
         }
+
+        // Publish order created event
+        orderCreatedMessagePublisher.publish(orderCreatedEvent);
 
         return new CreateOrderResult(savedOrder.getId().value());
     }

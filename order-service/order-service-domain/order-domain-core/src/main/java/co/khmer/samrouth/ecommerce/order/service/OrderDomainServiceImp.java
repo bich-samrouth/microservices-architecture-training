@@ -41,7 +41,7 @@ public class OrderDomainServiceImp implements OrderDomainService{
     @Override
     public OrderPaidEvent payOrder(Order order) {
         order.pay();
-        return new OrderPaidEvent(order,ZonedDateTime.now(ZoneId.of("UTC")));
+        return new OrderPaidEvent(order, ZonedDateTime.now(ZoneId.of("UTC")));
     }
 
     @Override
@@ -52,7 +52,7 @@ public class OrderDomainServiceImp implements OrderDomainService{
     @Override
     public OrderCancelledEvent cancelOrderPayment(Order order, List<String> failureMessages) {
         order.initialCancel(failureMessages);
-        return new OrderCancelledEvent(order,ZonedDateTime.now(ZoneId.of("UTC"))) ;
+        return new OrderCancelledEvent(order, ZonedDateTime.now(ZoneId.of("UTC")));
     }
 
     @Override
