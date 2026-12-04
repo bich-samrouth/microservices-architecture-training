@@ -1,6 +1,6 @@
 #Change order service running port
 server:
-  port: 8580
+  port: 8585
 
 spring:
   application:
@@ -15,19 +15,6 @@ spring:
     gateway:
       server:
         webflux:
-          # register router menu
-#          routes:
-#            - id: vuejs
-#              uri: http://[::1]:5173 # http://locahost:5173
-#              predicates:
-#                - Path=/**
-#          routes:
-#            - id: order-service
-#              uri: lb://order-service #lb = load balance , order-service is application name
-#              predicates:
-#                - Path=/order-service/**
-#              filters:
-#                - RewritePath=/order-service/?(?<segment>.*), /$\{segment}
           discovery:
             locator:
               enabled: true # enable to work with nacos service discovery
@@ -79,16 +66,16 @@ spring:
           keycloak:
             issuer-uri: http://localhost:8888/realms/ecommerce
         registration:
-          ecommerce-postmen:
+          ecommerce-postman:
             provider: keycloak
-            client-id: ecommerce-postmen
+            client-id: ecommerce-postman
             # client-secret: secret
             scope:
-               - openid
-               - email
-               - profile
+              - openid
+              - email
+              - profile
             authorization-grant-type: authorization_code
-            redirect-uri: http://localhost:8580/login/oauth2/code/ecommerce-postmen
+            redirect-uri: http://localhost:8580/login/oauth2/code/ecommerce-postman
 
   # config spring session data redis
   data:
@@ -107,9 +94,6 @@ management:
       access: read_only
 
 springdoc:
-#  enabled when on production
-#  api-docs:
-#    enabled: false
   swagger-ui:
     urls:
       - name: Order Service
