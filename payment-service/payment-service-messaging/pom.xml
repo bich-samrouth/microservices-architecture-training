@@ -16,6 +16,10 @@
             <groupId>co.khmer.samrouth</groupId>
             <artifactId>payment-application-service</artifactId>
         </dependency>
+        <dependency>
+            <groupId>co.khmer.samrouth</groupId>
+            <artifactId>common-rocketmq</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

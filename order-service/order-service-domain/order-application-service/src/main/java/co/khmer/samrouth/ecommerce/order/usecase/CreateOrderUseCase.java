@@ -23,23 +23,22 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-@Slf4j // using annotation for logging
+@Slf4j
 @RequiredArgsConstructor
 public class CreateOrderUseCase {
-
-    // Inject order domain service
     private final OrderDomainService orderDomainService;
+    private final OrderDomainMapper orderDomainMapper;
 
-    // Inject adapter as port
     private final OrderRepository orderRepository;
     private final CustomerRepository customerRepository;
     private final BusinessRepository businessRepository;
-    private final OrderDomainMapper orderDomainMapper;
 
     private final OrderCreatedMessagePublisher orderCreatedMessagePublisher;
 
-    public CreateOrderResult execute(CreateOrderCommand createOrderCommand){
-        log.info("Executing create order user case :{}",createOrderCommand);
+    //@Transactional
+    public CreateOrderResult execute(CreateOrderCommand createOrderCommand) {
+        log.info("executing CreateOrderUseCase: {}", createOrderCommand);
+
         // Validate customer
         customerRepository.findCustomer(createOrderCommand.customerId())
                 .orElseThrow(() -> new OrderDomainException("Could not find customer with ID: " + createOrderCommand.customerId()));
@@ -63,7 +62,10 @@ public class CreateOrderUseCase {
         log.info("Found business: {}", business);
 
         // Invoke order domain logic
+        log.info("Invoke order domain logic: {}", createOrderCommand);
         Order order = orderDomainMapper.createOrderCommandToOrder(createOrderCommand);
+        log.info("Order price: {}", order.getPrice().amount());
+        log.info("Order street address: {}", order.getDeliveryAddress().street());
         OrderCreatedEvent orderCreatedEvent = orderDomainService.validateAndInitiateOrder(order, business);
         log.info("Order created event: {}", orderCreatedEvent.getOrder().getId());
 

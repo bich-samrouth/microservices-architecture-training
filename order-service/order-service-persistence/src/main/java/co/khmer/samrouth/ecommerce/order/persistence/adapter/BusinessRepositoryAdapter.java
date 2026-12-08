@@ -29,6 +29,7 @@ public class BusinessRepositoryAdapter implements BusinessRepository {
                 business.getId().value(),
                 businessProducts
         );
+
         // Map list of business entities to business which contains all products
         return Optional.of(businessPersistenceMapper.businessEntityToBusiness(businessEntities));
     }

@@ -1,4 +1,4 @@
-package co.khmer.samrouth.payment;
+package co.khmer.samrouth.ecommerce.payment;
 
 import co.khmer.samrouth.ecommerce.payment.service.PaymentDomainService;
 import co.khmer.samrouth.ecommerce.payment.service.PaymentDomainServiceImpl;

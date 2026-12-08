@@ -5,12 +5,11 @@ import co.khmer.samrouth.ecommerce.order.persistence.entity.OrderEntity;
 import co.khmer.samrouth.ecommerce.order.persistence.mapper.OrderPersistenceMapper;
 import co.khmer.samrouth.ecommerce.order.persistence.repository.OrderJpaRepository;
 import co.khmer.samrouth.ecommerce.order.port.output.repository.OrderRepository;
+import co.khmer.samrouth.ecommerce.order.valueobject.OrderId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -31,5 +30,11 @@ public class OrderRepositoryAdapter implements OrderRepository {
         OrderEntity savedOrderEntity = orderJpaRepository.save(orderEntity);
         // Map OrderEntity to Order
         return orderPersistenceMapper.orderEntityToOrder(savedOrderEntity);
+    }
+
+    @Override
+    public Optional<Order> findById(OrderId orderId) {
+        return orderJpaRepository.findById(orderId.value())
+                .map(orderPersistenceMapper::orderEntityToOrder);
     }
 }

@@ -27,6 +27,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: ${spring.application.name}-group
 
 #  - 127.0.0.1:8848 is the address of your Nacos server.
 #  - 127.0.0.1 — the localhost IP address, meaning your own computer.

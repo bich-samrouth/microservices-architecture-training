@@ -21,6 +21,7 @@ public class CreditHistoryEntity {
     private UUID id;
     private UUID customerId;
     private BigDecimal amount;
+
     @Enumerated(EnumType.STRING)
     private TransactionType type;
 

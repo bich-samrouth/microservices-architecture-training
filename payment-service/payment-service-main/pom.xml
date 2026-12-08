@@ -10,12 +10,7 @@
     </parent>
 
     <artifactId>payment-service-main</artifactId>
-
     <dependencies>
-        <dependency>
-            <groupId>co.khmer.samrouth</groupId>
-            <artifactId>payment-service-restapi</artifactId>
-        </dependency>
         <dependency>
             <groupId>co.khmer.samrouth</groupId>
             <artifactId>payment-service-persistence</artifactId>
