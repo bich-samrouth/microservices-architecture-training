@@ -45,6 +45,7 @@ public interface OrderPersistenceMapper {
     @Mapping(target = "businessId.value", source = "businessId")
     @Mapping(target = "price.amount", source = "price")
     @Mapping(target = "trackingId.value", source = "trackingId")
+    @Mapping(target = "deliveryAddress", source = "orderAddress")
     @Mapping(target = "failureMessages", source = "failureMessages", qualifiedByName = "mapFailureMessagesToList")
     Order orderEntityToOrder(OrderEntity orderEntity);
 

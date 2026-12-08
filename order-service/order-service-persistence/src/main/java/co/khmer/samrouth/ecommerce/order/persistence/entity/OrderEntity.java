@@ -26,7 +26,7 @@ public class OrderEntity {
 
     private BigDecimal price;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<OrderItemEntity> items;
 
     @OneToOne(cascade = CascadeType.ALL)
