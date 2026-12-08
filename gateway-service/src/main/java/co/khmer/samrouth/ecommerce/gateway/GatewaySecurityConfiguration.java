@@ -15,19 +15,21 @@ import org.springframework.security.web.server.authentication.logout.ServerLogou
 @EnableWebFluxSecurity
 @RequiredArgsConstructor
 public class GatewaySecurityConfiguration {
+
     private final ReactiveClientRegistrationRepository clientRegistrationRepository;
 
     @Bean
-    SecurityWebFilterChain gatewaySecurityFilterChain(ServerHttpSecurity http) {
+    SecurityWebFilterChain gatewayFilterChain(ServerHttpSecurity http) {
         http.authorizeExchange(exchange -> exchange
-                .pathMatchers("/auth/**").authenticated()
-                .pathMatchers("/products/**").authenticated()
+                .pathMatchers("/auth/**", "/products", "/profile").authenticated()
                 .anyExchange().permitAll()
         );
 
-        http.csrf(ServerHttpSecurity.CsrfSpec::disable); // Disable CSRF
-        http.cors(ServerHttpSecurity.CorsSpec::disable); // Disable CORS
-        http.oauth2Login(Customizer.withDefaults()); // Configure OAuth2 login with issuer
+        http.csrf(ServerHttpSecurity.CsrfSpec::disable);
+        http.httpBasic(ServerHttpSecurity.HttpBasicSpec::disable);
+        http.formLogin(ServerHttpSecurity.FormLoginSpec::disable);
+
+        http.oauth2Login(Customizer.withDefaults());
         http.logout((logout) -> logout
                 .logoutSuccessHandler(oidcLogoutSuccessHandler())
         );

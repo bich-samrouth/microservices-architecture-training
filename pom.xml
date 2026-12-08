@@ -22,6 +22,7 @@
         <module>business-service</module>
         <module>gateway-service</module>
         <module>user-service</module>
+        <module>notification-service</module>
     </modules>
 
     <properties>
@@ -37,6 +38,11 @@
     <!-- Dependencies Management -->
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>co.khmer.samrouth</groupId>
+                <artifactId>common-rocketmq</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <!--Inject dependency common domain-->
             <dependency>
                 <groupId>co.khmer.samrouth</groupId>
@@ -123,11 +129,6 @@
             <dependency>
                 <groupId>co.khmer.samrouth</groupId>
                 <artifactId>payment-service-persistence</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>co.khmer.samrouth</groupId>
-                <artifactId>payment-service-restapi</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <!--Inject dependency customer service-->

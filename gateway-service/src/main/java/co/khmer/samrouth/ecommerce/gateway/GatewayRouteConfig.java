@@ -9,7 +9,7 @@ import org.springframework.core.Ordered;
 @Configuration
 public class GatewayRouteConfig {
     @Bean
-    public RouteLocator routeLocator(RouteLocatorBuilder builder){
+    public RouteLocator routeLocator(RouteLocatorBuilder builder) {
         return builder.routes()
                 .route("vuejs", r -> r.order(Ordered.LOWEST_PRECEDENCE)
                         .path("/**")

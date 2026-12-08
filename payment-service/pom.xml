@@ -16,6 +16,5 @@
         <module>payment-service-main</module>
         <module>payment-service-messaging</module>
         <module>payment-service-persistence</module>
-        <module>payment-service-restapi</module>
     </modules>
 </project>
