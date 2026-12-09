@@ -31,6 +31,11 @@
             <groupId>co.khmer.samrouth</groupId>
             <artifactId>order-application-service</artifactId>
         </dependency>
+        <!-- Spring Cloud Alibaba Seata -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
+        </dependency>
         <!-- Spring Webmvc API-->
         <dependency>
             <groupId>org.springdoc</groupId>
