@@ -64,10 +64,10 @@ public class KeycloakUserServiceImpl implements KeycloakUserService {
     }
 
     @Override
-    public UserRepresentation getKeycloakUserById(String userId) {
+    public UserRepresentation getKeycloakUserById(String id) {
         return keycloak.realm(KeycloakAdminClientConfig.REALM_NAME)
                 .users()
-                .get(userId)
+                .get(id)
                 .toRepresentation();
     }
 

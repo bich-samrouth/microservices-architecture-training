@@ -35,3 +35,9 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8888/realms/ecommerce
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

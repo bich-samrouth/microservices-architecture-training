@@ -14,6 +14,7 @@ import co.khmer.samrouth.ecommerce.user.repository.UserRepository;
 import co.khmer.samrouth.ecommerce.user.service.KeycloakRoleService;
 import co.khmer.samrouth.ecommerce.user.service.KeycloakUserService;
 import co.khmer.samrouth.ecommerce.user.service.UserService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.representations.idm.CredentialRepresentation;
@@ -23,7 +24,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 
@@ -31,29 +31,30 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class UserServiceImpl implements UserService {
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final KeycloakUserService keycloakUserService;
     private final KeycloakRoleService keycloakRoleService;
-    private final JsonMapper.Builder builder;
 
     @Override
     public UserResponse create(UserCreateRequest userCreateRequest) {
-        // Map user dto to user entity
         UserEntity userEntity = userMapper.toEntity(userCreateRequest);
 
         // Validate username
         if (userRepository.existsByUsername(userCreateRequest.username())) {
-            throw new UsernameConflictException(HttpStatus.CONFLICT, "Username already exists");
+            throw new UsernameConflictException(HttpStatus.CONFLICT,
+                    "Username already exists");
         }
 
         // Validate password
         if (!userCreateRequest.password().equals(userCreateRequest.confirmedPassword())) {
-            throw new PasswordMismatchException(HttpStatus.BAD_REQUEST, "Password does not match");
+            throw new PasswordMismatchException(HttpStatus.BAD_REQUEST,
+                    "Password does not match");
         }
 
-        // Save user to keycloak
-        // After save user to keycloak , save user in database
+        // Save user into Keycloak
+        // After saved user, save user into DB
         UserRepresentation userRepresentation = userMapper.toRepresentation(userCreateRequest);
         userRepresentation.setEnabled(true);
         userRepresentation.setEmailVerified(false);
@@ -61,75 +62,73 @@ public class UserServiceImpl implements UserService {
         CredentialRepresentation credentialRepresentation = new CredentialRepresentation();
         credentialRepresentation.setType(CredentialRepresentation.PASSWORD);
         credentialRepresentation.setValue(userCreateRequest.password());
+
         userRepresentation.setCredentials(List.of(credentialRepresentation));
 
         keycloakUserService.createKeycloakUser(userRepresentation);
         UserRepresentation createdUser = keycloakUserService.getKeycloakUserByUsername(
                 userEntity.getUsername()
         );
-        keycloakRoleService.assignRoleToUser(createdUser.getId() ,userCreateRequest.roleName());
+        log.info("User created: {}", createdUser);
+        keycloakRoleService.assignRoleToUser(createdUser.getId(), userCreateRequest.roleName());
 
+        // Saving user into database
         userEntity.setId(createdUser.getId());
         userRepository.save(userEntity);
 
-        return userMapper.toResponse(userEntity,createdUser);
+        return userMapper.toResponse(userEntity, createdUser);
     }
 
+
     @Override
-    public UserResponse update(String userId, UserUpdateRequest userUpdateRequest) {
+    public UserResponse update(String id, UserUpdateRequest userUpdateRequest) {
+
         UserEntity userEntity = userRepository
-                .findById(userId)
+                .findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
                         HttpStatus.NOT_FOUND,
                         "User not found"
                 ));
 
-        userMapper.toEntity(userUpdateRequest,userEntity);
+        userMapper.toEntity(userUpdateRequest, userEntity);
         userRepository.save(userEntity);
 
-        UserRepresentation userRepresentation =
-                keycloakUserService.getKeycloakUserByUsername(userEntity.getUsername());
+        UserRepresentation userRepresentation = keycloakUserService
+                .getKeycloakUserByUsername(userEntity.getUsername());
 
-        // attempt to keycloak data
-        if(!(userUpdateRequest.familyName() == null && userUpdateRequest.givenName() == null))
-        {
-            if(userUpdateRequest.familyName() != null)
+        // Attempt to Keycloak data
+        if (!(userUpdateRequest.familyName() == null && userUpdateRequest.givenName() == null)) {
+            if (userUpdateRequest.familyName() != null) {
                 userRepresentation.setFirstName(userUpdateRequest.familyName());
-            if(userUpdateRequest.givenName() != null)
+            }
+
+            if (userUpdateRequest.givenName() != null) {
                 userRepresentation.setLastName(userUpdateRequest.givenName());
-            keycloakUserService.updateKeycloakUser(userId,userRepresentation);
+            }
+
+            keycloakUserService.updateKeycloakUser(id, userRepresentation);
         }
 
-        return userMapper.toResponse(userEntity,userRepresentation);
+        return userMapper.toResponse(userEntity, userRepresentation);
     }
 
+
     @Override
-    public UserResponse getById(String userId) {
+    public UserResponse getById(String id) {
+        log.info("Get user by id: {}", id);
         UserEntity userEntity = userRepository
-                .findById(userId)
+                .findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
                         HttpStatus.NOT_FOUND,
                         "User not found"
                 ));
-        UserRepresentation userRepresentation =
-                keycloakUserService.getKeycloakUserByUsername(userEntity.getUsername());
+        UserRepresentation userRepresentation = keycloakUserService.getKeycloakUserById(id);
         return userMapper.toResponse(
                 userEntity,
                 userRepresentation
         );
     }
 
-    @Override
-    public void deleteById(String userId) {
-        UserEntity userEntity = userRepository
-                .findById(userId)
-                .orElseThrow(() -> new UserNotFoundException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found"
-                ));
-        userRepository.delete(userEntity);
-        keycloakUserService.deleteKeycloakUserById(userId);
-    }
 
     @Override
     public UserResponse getByUsername(String username) {
@@ -139,8 +138,7 @@ public class UserServiceImpl implements UserService {
                         HttpStatus.NOT_FOUND,
                         "User not found"
                 ));
-        UserRepresentation userRepresentation =
-                keycloakUserService.getKeycloakUserByUsername(username);
+        UserRepresentation userRepresentation = keycloakUserService.getKeycloakUserByUsername(username);
 
         return userMapper.toResponse(
                 userEntity,
@@ -148,17 +146,33 @@ public class UserServiceImpl implements UserService {
         );
     }
 
+
     @Override
     public PageResponse<UserResponse> getUsersByRoleName(String roleName, Pageable pageable) {
         Slice<UserRepresentation> userRepresentationSlice = keycloakUserService.getKeycloakUsersByRoleName(roleName, pageable);
         return mergeUserEntityWithUserRepresentation(userRepresentationSlice);
     }
 
+
     @Override
     public PageResponse<UserResponse> getUsers(PageRequest pageable) {
         Slice<UserRepresentation> userRepresentationSlice = keycloakUserService.getKeycloakUsers(pageable);
         return mergeUserEntityWithUserRepresentation(userRepresentationSlice);
     }
+
+
+    @Override
+    public void deleteById(String id) {
+        UserEntity userEntity = userRepository
+                .findById(id)
+                .orElseThrow(() -> new UserNotFoundException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+        userRepository.delete(userEntity);
+        keycloakUserService.deleteKeycloakUserById(id);
+    }
+
 
     private PageResponse<UserResponse> mergeUserEntityWithUserRepresentation(Slice<UserRepresentation> userRepresentationSlice) {
         List<UserResponse> userResponseList = userRepresentationSlice
@@ -170,7 +184,7 @@ public class UserServiceImpl implements UserService {
                 })
                 .toList();
 
-        return PageResponse.<UserResponse> builder()
+        return PageResponse.<UserResponse>builder()
                 .items(userResponseList)
                 .page(userRepresentationSlice.getNumber())
                 .size(userRepresentationSlice.getSize())

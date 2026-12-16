@@ -9,6 +9,8 @@ import co.khmer.samrouth.ecommerce.customer.persistence.repository.CustomerJpaRe
 import co.khmer.samrouth.ecommerce.customer.port.output.CustomerRepository;
 import co.khmer.samrouth.ecommerce.order.valueobject.CustomerId;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,8 +26,7 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
     private final CustomerJpaRepository customerJpaRepository;
     private final CustomerPersistenceMapper customerPersistenceMapper;
 
-
-    @Cacheable(key = "'allCustomers'" ,value = "customer")
+    @Cacheable(cacheNames = "customer", key = "'allCustomers:' + #page + ':' + #size")
     @Override
     public PageResponse<CustomerResult> findAll(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -41,7 +42,7 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
                 .build();
     }
 
-    @Cacheable(cacheNames = "customer", key = "#customerId.value")
+    @CachePut(cacheNames = "customer", key = "#customer.id.value")
     @Override
     public CustomerResult save(Customer customer) {
         CustomerEntity saveEntity = customerJpaRepository.save(
@@ -56,7 +57,7 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
                 .map(customerPersistenceMapper::customerEntityToCustomer);
     }
 
-    @Cacheable(cacheNames = "customer", key = "#customerId.value")
+    @Cacheable(cacheNames = "customer", key = "#customerId.value", condition = "#customerId != null", unless = "#result == null || #result.isEmpty()")
     @Override
     public Optional<CustomerResult> findByIdWithCache(CustomerId customerId) {
         return customerJpaRepository.findById(customerId.value())
@@ -73,6 +74,7 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
         return customerJpaRepository.existsByEmail(email);
     }
 
+    @CacheEvict(cacheNames = "customer", key = "#customerId.value", condition = "#customerId != null")
     @Override
     public void deleteById(CustomerId customerId) {
         customerJpaRepository.deleteById(customerId.value());
